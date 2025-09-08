@@ -566,23 +566,25 @@ body {
 }
 
 .subject-content {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(300px, 1fr));
-    gap: var(--spacing-xl);
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    gap: 2rem !important;
     margin-bottom: var(--spacing-2xl);
-    max-width: 100%;
     width: 100%;
     align-items: start;
+    grid-auto-flow: column;
 }
 
 .content-column {
-    background-color: var(--white);
+    background-color: var(--white) !important;
     border-radius: var(--border-radius-lg);
     padding: var(--spacing-lg);
     box-shadow: var(--shadow-md);
     height: fit-content;
     min-width: 0;
-    overflow: hidden;
+    width: 100%;
+    flex: 1;
+    display: block !important;
 }
 
 .content-column h3 {
