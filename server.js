@@ -20,12 +20,17 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('.'));
 
-// Database initialization
-const db = new sqlite3.Database('./vbuildu.db', (err) => {
+// Database initialization - Production-ready path
+const dbPath = process.env.NODE_ENV === 'production' 
+    ? '/opt/render/project/src/vbuildu.db'  // Render.com persistent path
+    : './vbuildu.db';  // Local development path
+
+const db = new sqlite3.Database(dbPath, (err) => {
     if (err) {
         console.error('Error opening database:', err.message);
+        console.error('Database path:', dbPath);
     } else {
-        console.log('Connected to SQLite database.');
+        console.log('Connected to SQLite database at:', dbPath);
         initializeDatabase();
     }
 });
@@ -279,8 +284,11 @@ app.get('*', (req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
-    console.log(`VbuildU server running on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 VbuildU server running on port ${PORT}`);
+    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🗄️  Database: ${dbPath}`);
+    console.log(`🔑 JWT Secret: ${JWT_SECRET ? 'Set' : 'Not set'}`);
 });
 
 // Graceful shutdown

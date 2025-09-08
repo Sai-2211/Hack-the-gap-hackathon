@@ -1,13 +1,16 @@
 services:
   - type: web
     name: vbuildu
-    env: static
-    buildCommand: echo "No build required for static site"
-    staticPublishPath: .
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+    healthCheckPath: /
     headers:
       - path: /*
         headers:
@@ -17,3 +20,5 @@ services:
             value: nosniff
           - name: Referrer-Policy
             value: strict-origin-when-cross-origin
+          - name: X-XSS-Protection
+            value: "1; mode=block"
