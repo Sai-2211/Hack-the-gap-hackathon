@@ -29,7 +29,7 @@
             <h2><%= subjectTitle %> Programming</h2>
         </div>
         
-        <!-- 4-Column Layout -->
+        <!-- 3-Column Layout -->
         <div class="subject-content">
             <!-- Column 1: Course Links -->
             <div class="content-column">
@@ -45,13 +45,13 @@
                                        data-resource-id="<%= course.id %>">
                                 <a href="<%= course.url %>" class="resource-link" target="_blank"><%= course.title %></a>
                             </div>
-                            <p class="resource-description">External course link</p>
+                            <p class="resource-description">Interactive online course</p>
                         </div>
                     <% }); %>
                 </div>
             </div>
             
-            <!-- Column 2: PDFs -->
+            <!-- Column 2: PDF Resources -->
             <div class="content-column">
                 <h3>📄 PDF Resources</h3>
                 <div class="resource-list">
@@ -70,15 +70,6 @@
                             <% } %>
                         </div>
                     <% }); %>
-                    
-                    <!-- Instructions for adding your own PDFs -->
-                    <div class="resource-item" style="border: 2px dashed #3b82f6; background: #f0f9ff;">
-                        <h4 style="color: #3b82f6; margin: 0 0 8px 0;">📝 Add Your PDF Links</h4>
-                        <p style="margin: 0; font-size: 14px; color: #666;">
-                            To add your own PDF resources, update the <code>subjectResources</code> object in <code>server.js</code>
-                            and replace the example URLs with your actual PDF links.
-                        </p>
-                    </div>
                 </div>
             </div>
             
@@ -89,7 +80,7 @@
                     <% resources.videos.forEach(function(video) { %>
                         <div class="resource-item video-item" data-resource-id="<%= video.id %>">
                             <div class="video-thumbnail" onclick="window.open('<%= video.url %>', '_blank')" style="cursor: pointer;">
-                                <img src="<%= video.thumbnail %>" alt="<%= video.title %>" style="width: 100%; height: 90px; object-fit: cover; border-radius: 4px;">
+                                <img src="<%= video.thumbnail %>" alt="<%= video.title %>" style="width: 100%; height: 120px; object-fit: cover; border-radius: 4px;">
                                 <div class="play-button">▶</div>
                             </div>
                             <div class="resource-header">
@@ -100,31 +91,9 @@
                                        data-resource-id="<%= video.id %>">
                                 <a href="<%= video.url %>" class="resource-link" target="_blank"><%= video.title %></a>
                             </div>
+                            <p class="resource-description">Watch and learn</p>
                         </div>
                     <% }); %>
-                </div>
-            </div>
-            
-            <!-- Column 4: Additional Resources -->
-            <div class="content-column">
-                <h3>🔧 Additional Resources</h3>
-                <div class="resource-list">
-                    <div class="resource-item">
-                        <h4><%= subjectTitle %> Official Documentation</h4>
-                        <p class="resource-description">Visit the official documentation for comprehensive guides and references.</p>
-                    </div>
-                    
-                    <div class="resource-item">
-                        <h4>Community Forums</h4>
-                        <p class="resource-description">Join programming communities to ask questions and share knowledge.</p>
-                    </div>
-                    
-                    <div class="resource-item">
-                        <h4>Practice Platforms</h4>
-                        <p class="resource-description">Use coding challenge websites to practice your skills.</p>
-                    </div>
-                    
-                    <p class="placeholder-text">More resources coming soon...</p>
                 </div>
             </div>
         </div>
