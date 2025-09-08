@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VbuildU - Free online courses for students with progress tracking">
+    <meta name="keywords" content="online courses, programming, python, java, c, education, free">
+    <title>VbuildU - Learn Programming for Free</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app">
+        <!-- Navigation Bar (hidden on login page) -->
+        <nav id="navbar" class="navbar hidden">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <h1>VbuildU</h1>
+                </div>
+                <div class="nav-menu">
+                    <a href="#dashboard" class="nav-link">Dashboard</a>
+                    <a href="#logout" class="nav-link" id="logoutBtn">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            
+            <!-- Login Page -->
+            <div id="login-page" class="page active">
+                <div class="login-container">
+                    <div class="login-header">
+                        <h1 class="app-title">VbuildU</h1>
+                        <p class="app-subtitle">Learn Programming for Free</p>
+                    </div>
+                    
+                    <form id="login-form" class="login-form">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required>
+                            <div class="password-requirements">
+                                <small>Password must have at least 8 characters, 1 capital letter, and 1 special character</small>
+                            </div>
+                        </div>
+                        
+                        <div id="error-message" class="error-message hidden"></div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" id="login-btn" class="btn btn-primary">Login</button>
+                            <div class="auth-links">
+                                <a href="#signup" class="auth-link">Sign Up</a>
+                                <a href="#forgot-password" class="auth-link">Forgot Password?</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page">
+                <div class="dashboard-container">
+                    <div class="dashboard-header">
+                        <h2>Welcome to Your Dashboard</h2>
+                    </div>
+                    
+                    <!-- Current Course Section -->
+                    <div class="current-course-section">
+                        <h3>Current Course</h3>
+                        <div id="current-course" class="current-course-card">
+                            <!-- Dynamic content will be inserted here -->
+                            <p>No active course. Start learning by selecting a subject below!</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Overall Progress Section -->
+                    <div class="progress-section">
+                        <h3>Your Progress</h3>
+                        <div class="progress-stats">
+                            <div class="stat-card">
+                                <h4>Courses Completed</h4>
+                                <span id="courses-completed">0</span>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Total Progress</h4>
+                                <div class="progress-bar">
+                                    <div id="overall-progress" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                                <span id="progress-percentage">0%</span>
+                            </div>
+                            <div class="stat-card">
+                                <h4>Quizzes Completed</h4>
+                                <span id="quizzes-completed">0</span>
+                                <small>(Coming Soon)</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Subjects Section -->
+                    <div class="subjects-section">
+                        <h3>Choose Your Subject</h3>
+                        <div class="subjects-grid">
+                            <button class="subject-card" data-subject="python">
+                                <div class="subject-icon">🐍</div>
+                                <h4>Python</h4>
+                                <p>Learn Python programming from basics to advanced</p>
+                                <div class="subject-progress">
+                                    <div class="progress-bar small">
+                                        <div class="progress-fill" id="python-progress" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </button>
+                            
+                            <button class="subject-card" data-subject="java">
+                                <div class="subject-icon">☕</div>
+                                <h4>Java</h4>
+                                <p>Master object-oriented programming with Java</p>
+                                <div class="subject-progress">
+                                    <div class="progress-bar small">
+                                        <div class="progress-fill" id="java-progress" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </button>
+                            
+                            <button class="subject-card" data-subject="c">
+                                <div class="subject-icon">⚡</div>
+                                <h4>C Programming</h4>
+                                <p>Build strong foundation with C programming</p>
+                                <div class="subject-progress">
+                                    <div class="progress-bar small">
+                                        <div class="progress-fill" id="c-progress" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Footer -->
+                <footer class="footer">
+                    <p>&copy; 2025 VbuildU. All rights reserved.</p>
+                </footer>
+            </div>
+
+            <!-- Subject Pages Template -->
+            <div id="subject-page" class="page">
+                <div class="subject-container">
+                    <div class="subject-header">
+                        <button id="back-to-dashboard" class="btn btn-secondary">← Back to Dashboard</button>
+                        <h2 id="subject-title">Subject</h2>
+                    </div>
+                    
+                    <!-- 4-Column Layout -->
+                    <div class="subject-content">
+                        <!-- Column 1: Course Links -->
+                        <div class="content-column">
+                            <h3>📚 Free Courses</h3>
+                            <div id="course-links" class="resource-list">
+                                <!-- Course links will be dynamically inserted here -->
+                                <!-- Example structure for adding courses:
+                                <div class="resource-item">
+                                    <a href="COURSE_URL" class="resource-link" target="_blank">Course Title</a>
+                                    <button class="mark-done-btn" data-type="course" data-id="course1">Mark as Done</button>
+                                </div>
+                                -->
+                            </div>
+                        </div>
+                        
+                        <!-- Column 2: PDFs -->
+                        <div class="content-column">
+                            <h3>📄 PDF Resources</h3>
+                            <div id="pdf-resources" class="resource-list">
+                                <!-- PDF resources will be dynamically inserted here -->
+                                <!-- Example structure for adding PDFs:
+                                <div class="resource-item">
+                                    <a href="PDF_URL" class="resource-link" target="_blank">PDF Title</a>
+                                    <button class="mark-done-btn" data-type="pdf" data-id="pdf1">Mark as Done</button>
+                                </div>
+                                -->
+                            </div>
+                        </div>
+                        
+                        <!-- Column 3: YouTube Videos -->
+                        <div class="content-column">
+                            <h3>🎥 Video Tutorials</h3>
+                            <div id="video-resources" class="resource-list">
+                                <!-- YouTube videos will be dynamically inserted here -->
+                                <!-- Example structure for adding videos:
+                                <div class="resource-item video-item">
+                                    <div class="video-thumbnail">
+                                        <img src="THUMBNAIL_URL" alt="Video Thumbnail">
+                                        <div class="play-button">▶</div>
+                                    </div>
+                                    <a href="YOUTUBE_URL" class="resource-link" target="_blank">Video Title</a>
+                                    <button class="mark-done-btn" data-type="video" data-id="video1">Mark as Done</button>
+                                </div>
+                                -->
+                            </div>
+                        </div>
+                        
+                        <!-- Column 4: Additional Resources (Placeholder) -->
+                        <div class="content-column">
+                            <h3>🔧 Additional Resources</h3>
+                            <div id="additional-resources" class="resource-list">
+                                <p class="placeholder-text">More resources coming soon...</p>
+                                <!-- Additional resources can be added here in the future -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Subject Progress Bar -->
+                    <div class="subject-progress-section">
+                        <h3>Your Progress in <span id="progress-subject-name">Subject</span></h3>
+                        <div class="progress-container">
+                            <div class="progress-bar large">
+                                <div id="subject-progress-fill" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-info">
+                                <span id="subject-progress-text">0 of 0 items completed (0%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/auth.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/router.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

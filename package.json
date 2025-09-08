@@ -1,0 +1,15 @@
+{
+  "name": "vbuildu",
+  "version": "1.0.0",
+  "description": "VbuildU - A clean and elegant web application for students to access free online courses",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python3 -m http.server 8000"
+  },
+  "keywords": ["education", "courses", "learning", "students"],
+  "author": "VbuildU Team",
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {}
+}
