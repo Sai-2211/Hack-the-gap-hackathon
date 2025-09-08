@@ -34,7 +34,8 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: process.env.NODE_ENV === 'production',
+        secure: false, // Disable secure cookies to allow HTTP in development/testing
+        httpOnly: true,
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     }
 }));
@@ -107,9 +108,13 @@ const authenticateToken = (req, res, next) => {
 
 // Authentication middleware for protected routes
 const requireAuth = (req, res, next) => {
+    console.log('🛡️ Auth check - Session user:', req.session.user);
+    console.log('🛡️ Auth check - Session ID:', req.session.id);
     if (req.session.user) {
+        console.log('✅ User authenticated, proceeding');
         next();
     } else {
+        console.log('❌ User not authenticated, redirecting to signin');
         res.redirect('/signin');
     }
 };
@@ -197,30 +202,38 @@ app.get('/signin', (req, res) => {
 // Sign in form handler
 app.post('/signin', (req, res) => {
     const { username, password } = req.body;
+    console.log('🔐 Login attempt for username:', username);
     
     if (!username || !password) {
+        console.log('❌ Missing username or password');
         return res.render('signin', { error: 'Username and password are required' });
     }
     
     db.get('SELECT * FROM users WHERE username = ?', [username], async (err, user) => {
         if (err) {
+            console.log('❌ Database error during login:', err);
             return res.render('signin', { error: 'Database error' });
         }
         if (!user) {
+            console.log('❌ User not found:', username);
             return res.render('signin', { error: 'Invalid credentials' });
         }
         
+        console.log('✅ User found, checking password for:', username);
         const validPassword = await bcrypt.compare(password, user.password);
         if (!validPassword) {
+            console.log('❌ Invalid password for:', username);
             return res.render('signin', { error: 'Invalid credentials' });
         }
         
+        console.log('✅ Password valid, creating session for:', username);
         req.session.user = {
             id: user.id,
             username: user.username,
             email: user.email
         };
         
+        console.log('🎯 Session created, redirecting to dashboard:', req.session.user);
         res.redirect('/dashboard');
     });
 });
@@ -449,6 +462,7 @@ app.get('/api/auth/verify', authenticateToken, (req, res) => {
 
 // Dashboard (protected route)
 app.get('/dashboard', requireAuth, (req, res) => {
+    console.log('🎯 Dashboard accessed by user:', req.session.user.username);
     res.render('dashboard', { 
         user: req.session.user,
         subjects: ['python', 'java', 'c']
@@ -487,6 +501,57 @@ app.get('/health', (req, res) => {
         timestamp: new Date().toISOString(),
         environment: process.env.NODE_ENV || 'development'
     });
+});
+
+// Debug session route
+app.get('/debug-session', (req, res) => {
+    res.json({
+        sessionId: req.session.id,
+        sessionUser: req.session.user,
+        sessionStore: req.session,
+        cookies: req.headers.cookie
+    });
+});
+
+// Create test user for debugging
+app.get('/create-test-user', async (req, res) => {
+    try {
+        const testUsername = 'demo';
+        const testEmail = 'demo@vbuildu.com';
+        const testPassword = 'Password123!';
+        
+        // Check if user already exists
+        db.get('SELECT id FROM users WHERE username = ?', [testUsername], async (err, existingUser) => {
+            if (err) {
+                return res.json({ error: 'Database error', details: err.message });
+            }
+            
+            if (existingUser) {
+                return res.json({ message: 'Test user already exists', username: testUsername, password: testPassword });
+            }
+            
+            // Create the test user
+            const hashedPassword = await bcrypt.hash(testPassword, 10);
+            
+            db.run('INSERT INTO users (username, email, password) VALUES (?, ?, ?)', 
+                [testUsername, testEmail, hashedPassword], 
+                function(err) {
+                    if (err) {
+                        return res.json({ error: 'Failed to create test user', details: err.message });
+                    }
+                    
+                    res.json({ 
+                        message: 'Test user created successfully',
+                        username: testUsername,
+                        password: testPassword,
+                        id: this.lastID
+                    });
+                }
+            );
+        });
+    } catch (error) {
+        res.json({ error: 'Server error', details: error.message });
+    }
 });
 
 // Start server
