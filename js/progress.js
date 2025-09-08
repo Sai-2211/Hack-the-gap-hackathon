@@ -87,31 +87,26 @@ class ProgressManager {
     }
 
     init() {
-        // Wait for authentication and API client to be ready
-        this.waitForDependencies().then(() => {
-            this.loadProgress();
-            this.bindEvents();
-        });
+        // Initialize immediately without waiting for dependencies
+        // Dependencies will be checked when actually needed
+        this.bindEvents();
+        console.log('📊 Progress Manager initialized (dependencies will be loaded on demand)');
     }
 
-    /**
-     * Wait for required dependencies (API client, auth manager)
-     */
-    async waitForDependencies() {
-        let retries = 0;
-        while ((!window.apiClient || !window.authManager) && retries < 50) {
-            await this.sleep(100);
-            retries++;
-        }
-        console.log('📊 Progress Manager dependencies ready');
-    }
 
     /**
      * Load user-specific progress data from API
      * Falls back to localStorage for offline scenarios
      */
     async loadProgress() {
-        if (window.authManager?.isAuthenticated()) {
+        // Check if dependencies are available
+        if (!window.apiClient || !window.authManager) {
+            console.log('📊 Progress Manager: Dependencies not ready, using empty progress');
+            this.resetProgress();
+            return;
+        }
+        
+        if (window.authManager.isAuthenticated()) {
             try {
                 // Load progress from API
                 const apiProgress = await window.apiClient.getProgress();
@@ -591,6 +586,15 @@ class ProgressManager {
      */
     sleep(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /**
+     * Initialize progress manager with dependencies (called after app initialization)
+     */
+    async initializeWithDependencies() {
+        console.log('📊 Progress Manager: Initializing with dependencies...');
+        await this.loadProgress();
+        console.log('📊 Progress Manager: Fully initialized with dependencies');
     }
 
     /**

@@ -87,6 +87,12 @@ class VbuildUApp {
                     progress: progressManager
                 };
                 console.log('✅ All modules loaded successfully!');
+                
+                // Initialize progress manager with dependencies
+                if (progressManager.initializeWithDependencies) {
+                    progressManager.initializeWithDependencies();
+                }
+                
                 return;
             }
             
