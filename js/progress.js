@@ -83,7 +83,10 @@ class ProgressManager {
      * Load progress data from localStorage
      */
     loadProgress() {
-        const savedProgress = localStorage.getItem('vbuildu_progress');
+        const username = localStorage.getItem('vbuildu_user');
+        if (!username) return; // no user logged in
+
+        const savedProgress = localStorage.getItem(`vbuildu_progress_${username}`);
         if (savedProgress) {
             this.progressData = JSON.parse(savedProgress);
         }
@@ -93,8 +96,24 @@ class ProgressManager {
      * Save progress data to localStorage
      */
     saveProgress() {
-        localStorage.setItem('vbuildu_progress', JSON.stringify(this.progressData));
+        const username = localStorage.getItem('vbuildu_user');
+        if (!username) return; // no user logged in
+
+        localStorage.setItem(
+            `vbuildu_progress_${username}`,
+            JSON.stringify(this.progressData)
+        );
     }
+
+    markAsDone(itemId) {
+        this.progressData[itemId] = true;
+        this.saveProgress();
+    }
+
+    isDone(itemId) {
+        return !!this.progressData[itemId];
+    }
+
 
     /**
      * Bind event listeners for mark as done buttons
