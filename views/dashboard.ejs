@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VbuildU - Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>VbuildU</h1>
+            </div>
+            <div class="nav-menu">
+                <span>Welcome, <%= user.username %>!</span>
+                <form action="/logout" method="POST" style="display: inline;">
+                    <button type="submit" class="nav-link" style="background: none; border: none; color: inherit; cursor: pointer;">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="dashboard-container">
+        <div class="dashboard-header">
+            <h2>Welcome to Your Dashboard</h2>
+        </div>
+        
+        <!-- Current Course Section -->
+        <div class="current-course-section">
+            <h3>Current Course</h3>
+            <div class="current-course-card">
+                <p>Start learning by selecting a subject below!</p>
+            </div>
+        </div>
+        
+        <!-- Overall Progress Section -->
+        <div class="progress-section">
+            <h3>Your Learning Progress</h3>
+            <div class="progress-stats">
+                <div class="stat-card">
+                    <h4>Resources Available</h4>
+                    <span>11</span>
+                    <small>Per Subject</small>
+                </div>
+                <div class="stat-card">
+                    <h4>Subjects</h4>
+                    <span>3</span>
+                    <small>Programming Languages</small>
+                </div>
+                <div class="stat-card">
+                    <h4>Ready to Learn</h4>
+                    <span>✓</span>
+                    <small>Get Started!</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upcoming Updates Section -->
+        <div class="upcoming-section">
+            <h3>Upcoming Updates</h3>
+            <div class="upcoming-card">
+                <div class="upcoming-list">
+                    <div class="upcoming-item">
+                        <span class="upcoming-icon">🎯</span>
+                        <span class="upcoming-text">Interactive coding exercises</span>
+                    </div>
+                    <div class="upcoming-item">
+                        <span class="upcoming-icon">📊</span>
+                        <span class="upcoming-text">Advanced progress analytics</span>
+                    </div>
+                    <div class="upcoming-item">
+                        <span class="upcoming-icon">👥</span>
+                        <span class="upcoming-text">Community discussions</span>
+                    </div>
+                    <div class="upcoming-item">
+                        <span class="upcoming-icon">🏆</span>
+                        <span class="upcoming-text">Achievement badges</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Subjects Section -->
+        <div class="subjects-section">
+            <h3>Choose Your Subject</h3>
+            <div class="subjects-grid">
+                <a href="/subject/python" class="subject-card">
+                    <div class="subject-icon">🐍</div>
+                    <h4>Python</h4>
+                    <p>Learn Python programming from basics to advanced</p>
+                </a>
+                
+                <a href="/subject/java" class="subject-card">
+                    <div class="subject-icon">☕</div>
+                    <h4>Java</h4>
+                    <p>Master object-oriented programming with Java</p>
+                </a>
+                
+                <a href="/subject/c" class="subject-card">
+                    <div class="subject-icon">⚡</div>
+                    <h4>C Programming</h4>
+                    <p>Build strong foundation with C programming</p>
+                </a>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 VbuildU. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VbuildU - <%= subjectTitle %> Programming</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>VbuildU</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <form action="/logout" method="POST" style="display: inline;">
+                    <button type="submit" class="nav-link" style="background: none; border: none; color: inherit; cursor: pointer;">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="subject-container">
+        <div class="subject-header">
+            <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+            <h2><%= subjectTitle %> Programming</h2>
+        </div>
+        
+        <!-- 4-Column Layout -->
+        <div class="subject-content">
+            <!-- Column 1: Course Links -->
+            <div class="content-column">
+                <h3>📚 Free Courses</h3>
+                <div class="resource-list">
+                    <% resources.courses.forEach(function(course) { %>
+                        <div class="resource-item">
+                            <a href="<%= course.url %>" class="resource-link" target="_blank"><%= course.title %></a>
+                            <p class="resource-description">External course link</p>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+            
+            <!-- Column 2: PDFs -->
+            <div class="content-column">
+                <h3>📄 PDF Resources</h3>
+                <div class="resource-list">
+                    <% resources.pdfs.forEach(function(pdf) { %>
+                        <div class="resource-item">
+                            <a href="<%= pdf.url %>" class="resource-link" target="_blank"><%= pdf.title %></a>
+                            <% if (pdf.description) { %>
+                                <p class="resource-description"><%= pdf.description %></p>
+                            <% } %>
+                        </div>
+                    <% }); %>
+                    
+                    <!-- Instructions for adding your own PDFs -->
+                    <div class="resource-item" style="border: 2px dashed #3b82f6; background: #f0f9ff;">
+                        <h4 style="color: #3b82f6; margin: 0 0 8px 0;">📝 Add Your PDF Links</h4>
+                        <p style="margin: 0; font-size: 14px; color: #666;">
+                            To add your own PDF resources, update the <code>subjectResources</code> object in <code>server.js</code>
+                            and replace the example URLs with your actual PDF links.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Column 3: YouTube Videos -->
+            <div class="content-column">
+                <h3>🎥 Video Tutorials</h3>
+                <div class="resource-list">
+                    <% resources.videos.forEach(function(video) { %>
+                        <div class="resource-item video-item">
+                            <div class="video-thumbnail" onclick="window.open('<%= video.url %>', '_blank')" style="cursor: pointer;">
+                                <img src="<%= video.thumbnail %>" alt="<%= video.title %>" style="width: 100%; height: 90px; object-fit: cover; border-radius: 4px;">
+                                <div class="play-button">▶</div>
+                            </div>
+                            <a href="<%= video.url %>" class="resource-link" target="_blank"><%= video.title %></a>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+            
+            <!-- Column 4: Additional Resources -->
+            <div class="content-column">
+                <h3>🔧 Additional Resources</h3>
+                <div class="resource-list">
+                    <div class="resource-item">
+                        <h4><%= subjectTitle %> Official Documentation</h4>
+                        <p class="resource-description">Visit the official documentation for comprehensive guides and references.</p>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <h4>Community Forums</h4>
+                        <p class="resource-description">Join programming communities to ask questions and share knowledge.</p>
+                    </div>
+                    
+                    <div class="resource-item">
+                        <h4>Practice Platforms</h4>
+                        <p class="resource-description">Use coding challenge websites to practice your skills.</p>
+                    </div>
+                    
+                    <p class="placeholder-text">More resources coming soon...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Subject Progress Section -->
+        <div class="subject-progress-section">
+            <h3>Start Your <%= subjectTitle %> Journey</h3>
+            <div class="progress-container">
+                <p style="text-align: center; color: #666; margin: 20px 0;">
+                    Click on any resource above to start learning. Each resource opens in a new tab so you won't lose your place here.
+                </p>
+                <div style="text-align: center;">
+                    <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
