@@ -32,7 +32,23 @@
         <div class="current-course-section">
             <h3>Current Course</h3>
             <div class="current-course-card">
-                <p>Start learning by selecting a subject below!</p>
+                <% if (progressStats.currentCourse && progressStats.currentCourse.progress > 0) { %>
+                    <div class="current-course-info">
+                        <h4><%= progressStats.currentCourse.title %> Programming</h4>
+                        <p>Continue your learning journey</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: <%= progressStats.currentCourse.progress %>%"></div>
+                        </div>
+                        <p><%= progressStats.currentCourse.progress %>% Complete</p>
+                        <a href="/subject/<%= progressStats.currentCourse.subject %>" class="continue-btn">Continue Learning</a>
+                    </div>
+                <% } else { %>
+                    <div class="start-course-info">
+                        <h4>Ready to Start Learning?</h4>
+                        <p>Begin with <%= progressStats.currentCourse.title %> - perfect for beginners!</p>
+                        <a href="/subject/<%= progressStats.currentCourse.subject %>" class="start-btn">Start <%= progressStats.currentCourse.title %></a>
+                    </div>
+                <% } %>
             </div>
         </div>
         
@@ -41,19 +57,24 @@
             <h3>Your Learning Progress</h3>
             <div class="progress-stats">
                 <div class="stat-card">
-                    <h4>Resources Available</h4>
-                    <span>11</span>
-                    <small>Per Subject</small>
+                    <h4>Overall Progress</h4>
+                    <span><%= progressStats.overallPercentage %>%</span>
+                    <small><%= progressStats.completedResources %> of <%= progressStats.totalResources %> resources</small>
                 </div>
                 <div class="stat-card">
-                    <h4>Subjects</h4>
-                    <span>3</span>
-                    <small>Programming Languages</small>
+                    <h4>Python</h4>
+                    <span><%= progressStats.subjectStats.python.percentage %>%</span>
+                    <small><%= progressStats.subjectStats.python.completed %>/<%= progressStats.subjectStats.python.total %> complete</small>
                 </div>
                 <div class="stat-card">
-                    <h4>Ready to Learn</h4>
-                    <span>✓</span>
-                    <small>Get Started!</small>
+                    <h4>Java</h4>
+                    <span><%= progressStats.subjectStats.java.percentage %>%</span>
+                    <small><%= progressStats.subjectStats.java.completed %>/<%= progressStats.subjectStats.java.total %> complete</small>
+                </div>
+                <div class="stat-card">
+                    <h4>C Programming</h4>
+                    <span><%= progressStats.subjectStats.c.percentage %>%</span>
+                    <small><%= progressStats.subjectStats.c.completed %>/<%= progressStats.subjectStats.c.total %> complete</small>
                 </div>
             </div>
         </div>

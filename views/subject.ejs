@@ -36,8 +36,15 @@
                 <h3>📚 Free Courses</h3>
                 <div class="resource-list">
                     <% resources.courses.forEach(function(course) { %>
-                        <div class="resource-item">
-                            <a href="<%= course.url %>" class="resource-link" target="_blank"><%= course.title %></a>
+                        <div class="resource-item" data-resource-id="<%= course.id %>">
+                            <div class="resource-header">
+                                <input type="checkbox" 
+                                       class="progress-checkbox" 
+                                       data-subject="<%= subject %>"
+                                       data-resource-type="courses"
+                                       data-resource-id="<%= course.id %>">
+                                <a href="<%= course.url %>" class="resource-link" target="_blank"><%= course.title %></a>
+                            </div>
                             <p class="resource-description">External course link</p>
                         </div>
                     <% }); %>
@@ -49,8 +56,15 @@
                 <h3>📄 PDF Resources</h3>
                 <div class="resource-list">
                     <% resources.pdfs.forEach(function(pdf) { %>
-                        <div class="resource-item">
-                            <a href="<%= pdf.url %>" class="resource-link" target="_blank"><%= pdf.title %></a>
+                        <div class="resource-item" data-resource-id="<%= pdf.id %>">
+                            <div class="resource-header">
+                                <input type="checkbox" 
+                                       class="progress-checkbox" 
+                                       data-subject="<%= subject %>"
+                                       data-resource-type="pdfs"
+                                       data-resource-id="<%= pdf.id %>">
+                                <a href="<%= pdf.url %>" class="resource-link" target="_blank"><%= pdf.title %></a>
+                            </div>
                             <% if (pdf.description) { %>
                                 <p class="resource-description"><%= pdf.description %></p>
                             <% } %>
@@ -73,12 +87,19 @@
                 <h3>🎥 Video Tutorials</h3>
                 <div class="resource-list">
                     <% resources.videos.forEach(function(video) { %>
-                        <div class="resource-item video-item">
+                        <div class="resource-item video-item" data-resource-id="<%= video.id %>">
                             <div class="video-thumbnail" onclick="window.open('<%= video.url %>', '_blank')" style="cursor: pointer;">
                                 <img src="<%= video.thumbnail %>" alt="<%= video.title %>" style="width: 100%; height: 90px; object-fit: cover; border-radius: 4px;">
                                 <div class="play-button">▶</div>
                             </div>
-                            <a href="<%= video.url %>" class="resource-link" target="_blank"><%= video.title %></a>
+                            <div class="resource-header">
+                                <input type="checkbox" 
+                                       class="progress-checkbox" 
+                                       data-subject="<%= subject %>"
+                                       data-resource-type="videos"
+                                       data-resource-id="<%= video.id %>">
+                                <a href="<%= video.url %>" class="resource-link" target="_blank"><%= video.title %></a>
+                            </div>
                         </div>
                     <% }); %>
                 </div>
@@ -121,5 +142,112 @@
             </div>
         </div>
     </main>
+    
+    <script>
+        // Progress tracking functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            setupProgressListeners();
+        });
+        
+        function loadProgress() {
+            fetch('/api/progress')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.progress) {
+                        updateProgressCheckboxes(data.progress);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading progress:', error);
+                });
+        }
+        
+        function updateProgressCheckboxes(progress) {
+            const subject = '<%= subject %>';
+            if (!progress[subject]) return;
+            
+            // Update course checkboxes
+            Object.keys(progress[subject].courses || {}).forEach(courseId => {
+                const checkbox = document.querySelector(`input[data-resource-id="${courseId}"][data-resource-type="courses"]`);
+                if (checkbox && progress[subject].courses[courseId]) {
+                    checkbox.checked = true;
+                    checkbox.closest('.resource-item').classList.add('completed');
+                }
+            });
+            
+            // Update PDF checkboxes
+            Object.keys(progress[subject].pdfs || {}).forEach(pdfId => {
+                const checkbox = document.querySelector(`input[data-resource-id="${pdfId}"][data-resource-type="pdfs"]`);
+                if (checkbox && progress[subject].pdfs[pdfId]) {
+                    checkbox.checked = true;
+                    checkbox.closest('.resource-item').classList.add('completed');
+                }
+            });
+            
+            // Update video checkboxes
+            Object.keys(progress[subject].videos || {}).forEach(videoId => {
+                const checkbox = document.querySelector(`input[data-resource-id="${videoId}"][data-resource-type="videos"]`);
+                if (checkbox && progress[subject].videos[videoId]) {
+                    checkbox.checked = true;
+                    checkbox.closest('.resource-item').classList.add('completed');
+                }
+            });
+        }
+        
+        function setupProgressListeners() {
+            document.addEventListener('change', function(event) {
+                if (event.target.classList.contains('progress-checkbox')) {
+                    const checkbox = event.target;
+                    const subject = checkbox.dataset.subject;
+                    const resourceType = checkbox.dataset.resourceType;
+                    const resourceId = checkbox.dataset.resourceId;
+                    const completed = checkbox.checked;
+                    
+                    updateProgress(subject, resourceType, resourceId, completed);
+                }
+            });
+        }
+        
+        function updateProgress(subject, resourceType, resourceId, completed) {
+            fetch('/api/progress', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    subject: subject,
+                    resourceType: resourceType,
+                    resourceId: resourceId,
+                    completed: completed
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message) {
+                    console.log('Progress updated:', data.message);
+                    // Add visual feedback
+                    const resourceItem = document.querySelector(`[data-resource-id="${resourceId}"]`);
+                    if (resourceItem) {
+                        if (completed) {
+                            resourceItem.classList.add('completed');
+                        } else {
+                            resourceItem.classList.remove('completed');
+                        }
+                    }
+                } else {
+                    console.error('Error updating progress:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Network error:', error);
+                // Revert checkbox state on error
+                const checkbox = document.querySelector(`input[data-resource-id="${resourceId}"][data-resource-type="${resourceType}"]`);
+                if (checkbox) {
+                    checkbox.checked = !completed;
+                }
+            });
+        }
+    </script>
 </body>
 </html>

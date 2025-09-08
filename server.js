@@ -395,14 +395,15 @@ app.post('/api/auth/reset-password', (req, res) => {
     }
 });
 
-// Get User Progress
-app.get('/api/progress', authenticateToken, (req, res) => {
+// Get User Progress (Session-based)
+app.get('/api/progress', requireAuth, (req, res) => {
     db.all(`
         SELECT subject, resource_type, resource_id, completed, completed_at 
         FROM user_progress 
-        WHERE user_id = ? AND completed = TRUE
-    `, [req.user.id], (err, rows) => {
+        WHERE user_id = ?
+    `, [req.session.user.id], (err, rows) => {
         if (err) {
+            console.log('❌ Error fetching progress:', err);
             return res.status(500).json({ error: 'Database error' });
         }
         
@@ -415,18 +416,20 @@ app.get('/api/progress', authenticateToken, (req, res) => {
 
         rows.forEach(row => {
             if (progress[row.subject] && progress[row.subject][row.resource_type]) {
-                progress[row.subject][row.resource_type][row.resource_id] = true;
+                progress[row.subject][row.resource_type][row.resource_id] = row.completed;
             }
         });
 
+        console.log('✅ Progress fetched for user:', req.session.user.username);
         res.json({ progress });
     });
 });
 
-// Update Progress
-app.post('/api/progress', authenticateToken, (req, res) => {
+// Update Progress (Session-based)
+app.post('/api/progress', requireAuth, (req, res) => {
     try {
         const { subject, resourceType, resourceId, completed } = req.body;
+        console.log('📊 Progress update:', { subject, resourceType, resourceId, completed, user: req.session.user.username });
 
         if (!subject || !resourceType || !resourceId || completed === undefined) {
             return res.status(400).json({ error: 'Missing required fields' });
@@ -438,14 +441,17 @@ app.post('/api/progress', authenticateToken, (req, res) => {
             INSERT OR REPLACE INTO user_progress 
             (user_id, subject, resource_type, resource_id, completed, completed_at) 
             VALUES (?, ?, ?, ?, ?, ?)
-        `, [req.user.id, subject, resourceType, resourceId, completed, completedAt], 
+        `, [req.session.user.id, subject, resourceType, resourceId, completed, completedAt], 
         function(err) {
             if (err) {
+                console.log('❌ Failed to update progress:', err);
                 return res.status(500).json({ error: 'Failed to update progress' });
             }
+            console.log('✅ Progress updated successfully');
             res.json({ message: 'Progress updated successfully' });
         });
     } catch (error) {
+        console.log('❌ Server error updating progress:', error);
         res.status(500).json({ error: 'Server error' });
     }
 });
@@ -460,12 +466,175 @@ app.get('/api/auth/verify', authenticateToken, (req, res) => {
     });
 });
 
+// Get Progress Statistics for Dashboard
+app.get('/api/progress-stats', requireAuth, (req, res) => {
+    const userId = req.session.user.id;
+    
+    // Get all progress for the user
+    db.all(`
+        SELECT subject, resource_type, resource_id, completed, completed_at 
+        FROM user_progress 
+        WHERE user_id = ?
+    `, [userId], (err, rows) => {
+        if (err) {
+            console.log('❌ Error fetching progress stats:', err);
+            return res.status(500).json({ error: 'Database error' });
+        }
+        
+        // Calculate statistics
+        const stats = {
+            totalResources: 0,
+            completedResources: 0,
+            subjectStats: {
+                python: { total: 0, completed: 0, percentage: 0 },
+                java: { total: 0, completed: 0, percentage: 0 },
+                c: { total: 0, completed: 0, percentage: 0 }
+            },
+            currentCourse: null,
+            lastActivity: null
+        };
+        
+        // Count total resources available
+        Object.keys(subjectResources).forEach(subject => {
+            const resources = subjectResources[subject];
+            const subjectTotal = resources.courses.length + resources.pdfs.length + resources.videos.length;
+            stats.subjectStats[subject].total = subjectTotal;
+            stats.totalResources += subjectTotal;
+        });
+        
+        // Count completed resources and find latest activity
+        let latestActivity = null;
+        rows.forEach(row => {
+            if (stats.subjectStats[row.subject]) {
+                if (row.completed) {
+                    stats.subjectStats[row.subject].completed++;
+                    stats.completedResources++;
+                }
+                
+                // Track latest activity
+                if (row.completed_at && (!latestActivity || new Date(row.completed_at) > new Date(latestActivity.completed_at))) {
+                    latestActivity = row;
+                }
+            }
+        });
+        
+        // Calculate percentages
+        Object.keys(stats.subjectStats).forEach(subject => {
+            const subjectData = stats.subjectStats[subject];
+            subjectData.percentage = subjectData.total > 0 ? Math.round((subjectData.completed / subjectData.total) * 100) : 0;
+        });
+        
+        stats.overallPercentage = stats.totalResources > 0 ? Math.round((stats.completedResources / stats.totalResources) * 100) : 0;
+        
+        // Determine current course (subject with progress but not 100% complete)
+        let currentSubject = null;
+        for (const [subject, data] of Object.entries(stats.subjectStats)) {
+            if (data.completed > 0 && data.percentage < 100) {
+                currentSubject = subject;
+                break;
+            }
+        }
+        
+        // If no current subject with partial progress, suggest the first subject with no progress
+        if (!currentSubject) {
+            for (const [subject, data] of Object.entries(stats.subjectStats)) {
+                if (data.completed === 0) {
+                    currentSubject = subject;
+                    break;
+                }
+            }
+        }
+        
+        if (currentSubject) {
+            stats.currentCourse = {
+                subject: currentSubject,
+                title: currentSubject.charAt(0).toUpperCase() + currentSubject.slice(1),
+                progress: stats.subjectStats[currentSubject].percentage
+            };
+        }
+        
+        stats.lastActivity = latestActivity;
+        
+        console.log('✅ Progress stats calculated for:', req.session.user.username);
+        res.json(stats);
+    });
+});
+
 // Dashboard (protected route)
 app.get('/dashboard', requireAuth, (req, res) => {
     console.log('🎯 Dashboard accessed by user:', req.session.user.username);
-    res.render('dashboard', { 
-        user: req.session.user,
-        subjects: ['python', 'java', 'c']
+    
+    // Get progress stats for dashboard
+    const userId = req.session.user.id;
+    db.all(`
+        SELECT subject, resource_type, resource_id, completed, completed_at 
+        FROM user_progress 
+        WHERE user_id = ?
+    `, [userId], (err, rows) => {
+        let progressStats = {
+            totalResources: 0,
+            completedResources: 0,
+            overallPercentage: 0,
+            subjectStats: {
+                python: { total: 0, completed: 0, percentage: 0 },
+                java: { total: 0, completed: 0, percentage: 0 },
+                c: { total: 0, completed: 0, percentage: 0 }
+            },
+            currentCourse: null
+        };
+        
+        if (!err && rows) {
+            // Count total resources available
+            Object.keys(subjectResources).forEach(subject => {
+                const resources = subjectResources[subject];
+                const subjectTotal = resources.courses.length + resources.pdfs.length + resources.videos.length;
+                progressStats.subjectStats[subject].total = subjectTotal;
+                progressStats.totalResources += subjectTotal;
+            });
+            
+            // Count completed resources
+            rows.forEach(row => {
+                if (progressStats.subjectStats[row.subject] && row.completed) {
+                    progressStats.subjectStats[row.subject].completed++;
+                    progressStats.completedResources++;
+                }
+            });
+            
+            // Calculate percentages
+            Object.keys(progressStats.subjectStats).forEach(subject => {
+                const subjectData = progressStats.subjectStats[subject];
+                subjectData.percentage = subjectData.total > 0 ? Math.round((subjectData.completed / subjectData.total) * 100) : 0;
+            });
+            
+            progressStats.overallPercentage = progressStats.totalResources > 0 ? Math.round((progressStats.completedResources / progressStats.totalResources) * 100) : 0;
+            
+            // Find current course (subject with progress but not complete)
+            for (const [subject, data] of Object.entries(progressStats.subjectStats)) {
+                if (data.completed > 0 && data.percentage < 100) {
+                    progressStats.currentCourse = {
+                        subject: subject,
+                        title: subject.charAt(0).toUpperCase() + subject.slice(1),
+                        progress: data.percentage
+                    };
+                    break;
+                }
+            }
+            
+            // If no current course, suggest first subject
+            if (!progressStats.currentCourse) {
+                progressStats.currentCourse = {
+                    subject: 'python',
+                    title: 'Python',
+                    progress: 0
+                };
+            }
+        }
+        
+        res.render('dashboard', { 
+            user: req.session.user,
+            subjects: ['python', 'java', 'c'],
+            progressStats: progressStats
+        });
     });
 });
 
