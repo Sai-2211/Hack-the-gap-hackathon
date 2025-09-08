@@ -244,9 +244,25 @@ class APIClient {
 
 // Initialize API client when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.apiClient = new APIClient();
-    console.log('📡 API Client ready');
+    try {
+        window.apiClient = new APIClient();
+        console.log('📡 API Client initialized successfully');
+    } catch (error) {
+        console.error('❌ Failed to initialize API Client:', error);
+        window.apiClient = null;
+    }
 });
+
+// Also initialize immediately if DOM is already loaded
+if (document.readyState !== 'loading') {
+    try {
+        window.apiClient = new APIClient();
+        console.log('📡 API Client initialized immediately (DOM ready)');
+    } catch (error) {
+        console.error('❌ Failed to initialize API Client immediately:', error);
+        window.apiClient = null;
+    }
+}
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {

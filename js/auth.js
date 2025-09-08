@@ -465,9 +465,25 @@ class AuthManager {
 
 // Initialize authentication manager when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.authManager = new AuthManager();
-    console.log('🔐 Enhanced Authentication Manager initialized');
+    try {
+        window.authManager = new AuthManager();
+        console.log('🔐 Enhanced Authentication Manager initialized successfully');
+    } catch (error) {
+        console.error('❌ Failed to initialize Auth Manager:', error);
+        window.authManager = null;
+    }
 });
+
+// Also initialize immediately if DOM is already loaded
+if (document.readyState !== 'loading') {
+    try {
+        window.authManager = new AuthManager();
+        console.log('🔐 Auth Manager initialized immediately (DOM ready)');
+    } catch (error) {
+        console.error('❌ Failed to initialize Auth Manager immediately:', error);
+        window.authManager = null;
+    }
+}
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {

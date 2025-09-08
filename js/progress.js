@@ -629,9 +629,25 @@ class ProgressManager {
 
 // Initialize progress manager when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.progressManager = new ProgressManager();
-    console.log('📊 Enhanced Progress Manager initialized');
+    try {
+        window.progressManager = new ProgressManager();
+        console.log('📊 Enhanced Progress Manager initialized successfully');
+    } catch (error) {
+        console.error('❌ Failed to initialize Progress Manager:', error);
+        window.progressManager = null;
+    }
 });
+
+// Also initialize immediately if DOM is already loaded
+if (document.readyState !== 'loading') {
+    try {
+        window.progressManager = new ProgressManager();
+        console.log('📊 Progress Manager initialized immediately (DOM ready)');
+    } catch (error) {
+        console.error('❌ Failed to initialize Progress Manager immediately:', error);
+        window.progressManager = null;
+    }
+}
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {

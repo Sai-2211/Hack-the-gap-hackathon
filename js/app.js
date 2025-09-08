@@ -56,16 +56,37 @@ class VbuildUApp {
      * Wait for all required modules to be loaded
      */
     async waitForModules() {
-        const maxRetries = 50; // 5 seconds max wait
+        const maxRetries = 100; // 10 seconds max wait (increased for production)
         let retries = 0;
         
+        console.log('🔍 Waiting for modules to load...');
+        
         while (retries < maxRetries) {
-            if (window.authManager && window.router && window.progressManager) {
+            // Check which modules are available
+            const apiClient = window.apiClient;
+            const authManager = window.authManager;
+            const router = window.router;
+            const progressManager = window.progressManager;
+            
+            // Log current state every 20 retries (every 2 seconds)
+            if (retries % 20 === 0) {
+                console.log(`🔍 Module status (attempt ${retries + 1}/${maxRetries}):`, {
+                    apiClient: !!apiClient,
+                    authManager: !!authManager,
+                    router: !!router,
+                    progressManager: !!progressManager
+                });
+            }
+            
+            // Check if all required modules are loaded
+            if (apiClient && authManager && router && progressManager) {
                 this.modules = {
-                    auth: window.authManager,
-                    router: window.router,
-                    progress: window.progressManager
+                    api: apiClient,
+                    auth: authManager,
+                    router: router,
+                    progress: progressManager
                 };
+                console.log('✅ All modules loaded successfully!');
                 return;
             }
             
@@ -73,7 +94,16 @@ class VbuildUApp {
             retries++;
         }
         
-        throw new Error('Required modules failed to load within timeout period');
+        // More detailed error message
+        const moduleStatus = {
+            apiClient: !!window.apiClient,
+            authManager: !!window.authManager,
+            router: !!window.router,
+            progressManager: !!window.progressManager
+        };
+        
+        console.error('❌ Module loading timeout. Status:', moduleStatus);
+        throw new Error(`Required modules failed to load within timeout period. Missing: ${Object.entries(moduleStatus).filter(([key, loaded]) => !loaded).map(([key]) => key).join(', ')}`);
     }
 
     /**
@@ -417,18 +447,108 @@ class VbuildUApp {
      * Handle application initialization error
      */
     handleInitializationError(error) {
-        // Show error message to user
+        console.error('❌ VbuildU Application Initialization Error:', error);
+        
+        // Try to provide a working fallback
+        this.showErrorScreen(error);
+        
+        // Attempt to initialize basic functionality as fallback
+        setTimeout(() => {
+            this.attemptBasicFunctionality();
+        }, 2000);
+    }
+    
+    /**
+     * Show error screen to user
+     */
+    showErrorScreen(error) {
+        // Hide all pages first
+        const pages = document.querySelectorAll('.page');
+        pages.forEach(page => page.classList.remove('active'));
+        
+        // Create error display
         const errorDiv = document.createElement('div');
+        errorDiv.id = 'app-error-screen';
         errorDiv.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #ef4444;">
-                <h2>Application Failed to Initialize</h2>
-                <p>${error.message}</p>
-                <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                    Reload Page
-                </button>
+            <div style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                padding: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            ">
+                <div style="
+                    background: white;
+                    padding: 40px;
+                    border-radius: 16px;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                    text-align: center;
+                    max-width: 500px;
+                    width: 100%;
+                ">
+                    <h2 style="color: #ef4444; margin-bottom: 16px; font-size: 24px;">
+                        ❌ Application Loading Error
+                    </h2>
+                    <p style="color: #666; margin-bottom: 24px; line-height: 1.6;">
+                        VbuildU encountered an issue while loading. This might be due to a network problem or browser compatibility.
+                    </p>
+                    <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 24px; text-align: left;">
+                        <strong style="color: #ef4444;">Error Details:</strong><br>
+                        <code style="color: #666; font-size: 14px;">${error.message}</code>
+                    </div>
+                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                        <button onclick="location.reload()" style="
+                            padding: 12px 24px;
+                            background: #3b82f6;
+                            color: white;
+                            border: none;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-size: 16px;
+                            font-weight: 500;
+                        ">
+                            🔄 Reload Page
+                        </button>
+                        <button onclick="localStorage.clear(); location.reload()" style="
+                            padding: 12px 24px;
+                            background: #6b7280;
+                            color: white;
+                            border: none;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-size: 16px;
+                            font-weight: 500;
+                        ">
+                            🧽 Clear Cache & Reload
+                        </button>
+                    </div>
+                    <p style="color: #999; font-size: 14px; margin-top: 24px;">
+                        If this problem persists, please check your internet connection or try a different browser.
+                    </p>
+                </div>
             </div>
         `;
+        
+        // Replace the body content with error screen
         document.body.appendChild(errorDiv);
+    }
+    
+    /**
+     * Attempt to provide basic functionality as fallback
+     */
+    attemptBasicFunctionality() {
+        console.log('🚑 Attempting fallback functionality...');
+        
+        // Try to show the sign-in page at least
+        const signinPage = document.getElementById('signin-page');
+        if (signinPage) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            signinPage.classList.add('active');
+            console.log('⚠️ Fallback: Sign-in page displayed');
+        }
     }
 
     /**

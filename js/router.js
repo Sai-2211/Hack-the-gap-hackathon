@@ -388,18 +388,39 @@ class Router {
 
 // Initialize router when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.router = new Router();
-    
-    // Update page title on route changes
-    window.addEventListener('hashchange', () => {
-        const route = window.location.hash.slice(1);
-        window.router.updatePageTitle(route);
-    });
-    
-    // Set initial page title
-    const initialRoute = window.location.hash.slice(1);
-    window.router.updatePageTitle(initialRoute);
+    try {
+        window.router = new Router();
+        console.log('🧭 Router initialized successfully');
+        
+        // Update page title on route changes
+        window.addEventListener('hashchange', () => {
+            const route = window.location.hash.slice(1);
+            window.router.updatePageTitle(route);
+        });
+        
+        // Set initial page title
+        const initialRoute = window.location.hash.slice(1);
+        window.router.updatePageTitle(initialRoute);
+    } catch (error) {
+        console.error('❌ Failed to initialize Router:', error);
+        window.router = null;
+    }
 });
+
+// Also initialize immediately if DOM is already loaded
+if (document.readyState !== 'loading') {
+    try {
+        window.router = new Router();
+        console.log('🧭 Router initialized immediately (DOM ready)');
+        
+        // Set initial page title
+        const initialRoute = window.location.hash.slice(1);
+        window.router.updatePageTitle(initialRoute);
+    } catch (error) {
+        console.error('❌ Failed to initialize Router immediately:', error);
+        window.router = null;
+    }
+}
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {
