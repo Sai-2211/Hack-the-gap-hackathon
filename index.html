@@ -32,35 +32,120 @@
         <!-- Main Content Area -->
         <main id="main-content">
             
-            <!-- Login Page -->
-            <div id="login-page" class="page active">
-                <div class="login-container">
-                    <div class="login-header">
+            <!-- Sign In Page -->
+            <div id="signin-page" class="page active">
+                <div class="auth-container">
+                    <div class="auth-header">
                         <h1 class="app-title">VbuildU</h1>
                         <p class="app-subtitle">Learn Programming for Free</p>
+                        <h2 class="auth-title">Sign In to Your Account</h2>
                     </div>
                     
-                    <form id="login-form" class="login-form">
+                    <form id="signin-form" class="auth-form">
                         <div class="form-group">
-                            <label for="username">Username</label>
-                            <input type="text" id="username" name="username" required>
+                            <label for="signin-username">Username</label>
+                            <input type="text" id="signin-username" name="username" required>
                         </div>
                         
                         <div class="form-group">
-                            <label for="password">Password</label>
-                            <input type="password" id="password" name="password" required>
+                            <label for="signin-password">Password</label>
+                            <input type="password" id="signin-password" name="password" required>
+                        </div>
+                        
+                        <div id="signin-message" class="message hidden"></div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" id="signin-btn" class="btn btn-primary btn-full">Sign In</button>
+                            <div class="auth-links">
+                                <p>Don't have an account? <a href="#" id="show-signup" class="auth-link">Sign Up</a></p>
+                                <p><a href="#" id="show-forgot-password" class="auth-link">Forgot Password?</a></p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sign Up Page -->
+            <div id="signup-page" class="page">
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h1 class="app-title">VbuildU</h1>
+                        <p class="app-subtitle">Learn Programming for Free</p>
+                        <h2 class="auth-title">Create Your Account</h2>
+                    </div>
+                    
+                    <form id="signup-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="signup-username">Username</label>
+                            <input type="text" id="signup-username" name="username" required minlength="3">
+                            <small class="field-help">At least 3 characters</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signup-email">Email</label>
+                            <input type="email" id="signup-email" name="email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" name="password" required>
                             <div class="password-requirements">
                                 <small>Password must have at least 8 characters, 1 capital letter, and 1 special character</small>
                             </div>
                         </div>
                         
-                        <div id="error-message" class="error-message hidden"></div>
+                        <div class="form-group">
+                            <label for="signup-confirm-password">Confirm Password</label>
+                            <input type="password" id="signup-confirm-password" name="confirmPassword" required>
+                        </div>
+                        
+                        <div id="signup-message" class="message hidden"></div>
                         
                         <div class="form-actions">
-                            <button type="submit" id="login-btn" class="btn btn-primary">Login</button>
+                            <button type="submit" id="signup-btn" class="btn btn-primary btn-full">Sign Up</button>
                             <div class="auth-links">
-                                <a href="#signup" class="auth-link">Sign Up</a>
-                                <a href="#forgot-password" class="auth-link">Forgot Password?</a>
+                                <p>Already have an account? <a href="#" id="show-signin" class="auth-link">Sign In</a></p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Forgot Password Page -->
+            <div id="forgot-password-page" class="page">
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h1 class="app-title">VbuildU</h1>
+                        <p class="app-subtitle">Learn Programming for Free</p>
+                        <h2 class="auth-title">Reset Your Password</h2>
+                    </div>
+                    
+                    <form id="forgot-password-form" class="auth-form">
+                        <div class="form-group">
+                            <label for="reset-username">Username</label>
+                            <input type="text" id="reset-username" name="username" required>
+                            <small class="field-help">Enter the username for your account</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reset-password">New Password</label>
+                            <input type="password" id="reset-password" name="newPassword" required>
+                            <div class="password-requirements">
+                                <small>Password must have at least 8 characters, 1 capital letter, and 1 special character</small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reset-confirm-password">Confirm New Password</label>
+                            <input type="password" id="reset-confirm-password" name="confirmNewPassword" required>
+                        </div>
+                        
+                        <div id="reset-message" class="message hidden"></div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" id="reset-btn" class="btn btn-primary btn-full">Reset Password</button>
+                            <div class="auth-links">
+                                <p><a href="#" id="back-to-signin" class="auth-link">Back to Sign In</a></p>
                             </div>
                         </div>
                     </form>
@@ -85,23 +170,49 @@
                     
                     <!-- Overall Progress Section -->
                     <div class="progress-section">
-                        <h3>Your Progress</h3>
+                        <h3>Your Learning Progress</h3>
                         <div class="progress-stats">
                             <div class="stat-card">
-                                <h4>Courses Completed</h4>
-                                <span id="courses-completed">0</span>
+                                <h4>Resources Completed</h4>
+                                <span id="resources-completed">0</span>
+                                <small>Courses, PDFs, and Videos</small>
                             </div>
                             <div class="stat-card">
-                                <h4>Total Progress</h4>
+                                <h4>Overall Progress</h4>
                                 <div class="progress-bar">
                                     <div id="overall-progress" class="progress-fill" style="width: 0%"></div>
                                 </div>
                                 <span id="progress-percentage">0%</span>
                             </div>
                             <div class="stat-card">
-                                <h4>Quizzes Completed</h4>
-                                <span id="quizzes-completed">0</span>
-                                <small>(Coming Soon)</small>
+                                <h4>Learning Streak</h4>
+                                <span id="learning-streak">0</span>
+                                <small>Days Active</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Upcoming Updates Section -->
+                    <div class="upcoming-section">
+                        <h3>Upcoming Updates</h3>
+                        <div class="upcoming-card">
+                            <div class="upcoming-list">
+                                <div class="upcoming-item">
+                                    <span class="upcoming-icon">🎯</span>
+                                    <span class="upcoming-text">Interactive coding exercises</span>
+                                </div>
+                                <div class="upcoming-item">
+                                    <span class="upcoming-icon">📊</span>
+                                    <span class="upcoming-text">Advanced progress analytics</span>
+                                </div>
+                                <div class="upcoming-item">
+                                    <span class="upcoming-icon">👥</span>
+                                    <span class="upcoming-text">Community discussions</span>
+                                </div>
+                                <div class="upcoming-item">
+                                    <span class="upcoming-icon">🏆</span>
+                                    <span class="upcoming-text">Achievement badges</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -236,6 +347,7 @@
     </div>
 
     <!-- JavaScript Files -->
+    <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/progress.js"></script>
     <script src="js/router.js"></script>

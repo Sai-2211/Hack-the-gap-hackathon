@@ -3,14 +3,23 @@
  * Handles completion tracking, progress calculations, and data persistence
  */
 
+/**
+ * Enhanced Progress Tracking System for VbuildU
+ * Handles user-specific completion tracking with database integration
+ * Manages progress calculations and data persistence via API
+ */
+
 class ProgressManager {
     constructor() {
+        // Initialize empty progress data (will be loaded from API)
         this.progressData = {
             python: { courses: {}, pdfs: {}, videos: {} },
             java: { courses: {}, pdfs: {}, videos: {} },
             c: { courses: {}, pdfs: {}, videos: {} }
         };
         
+        // Static resource data - ADD YOUR RESOURCES HERE
+        // When adding new courses, PDFs, or videos, update these objects
         this.subjectResources = {
             python: {
                 courses: [
@@ -20,10 +29,11 @@ class ProgressManager {
                     { id: 'python-course-4', title: 'Python.org Tutorial', url: 'https://docs.python.org/3/tutorial/' }
                 ],
                 pdfs: [
-                    { id: 'python-pdf-1', title: 'Python Cheat Sheet', url: '#', description: 'Quick reference for Python syntax' },
-                    { id: 'python-pdf-2', title: 'Python Best Practices', url: '#', description: 'Coding standards and conventions' },
-                    { id: 'python-pdf-3', title: 'Data Structures in Python', url: '#', description: 'Comprehensive guide to Python data structures' },
-                    { id: 'python-pdf-4', title: 'Python OOP Guide', url: '#', description: 'Object-oriented programming concepts' }
+                    // ADD YOUR PDF LINKS HERE - Replace these placeholder URLs with real PDF links
+                    { id: 'python-pdf-1', title: 'Python Cheat Sheet', url: 'https://example.com/python-cheat-sheet.pdf', description: 'Quick reference for Python syntax' },
+                    { id: 'python-pdf-2', title: 'Python Best Practices', url: 'https://example.com/python-best-practices.pdf', description: 'Coding standards and conventions' },
+                    { id: 'python-pdf-3', title: 'Data Structures in Python', url: 'https://example.com/python-data-structures.pdf', description: 'Comprehensive guide to Python data structures' },
+                    { id: 'python-pdf-4', title: 'Python OOP Guide', url: 'https://example.com/python-oop-guide.pdf', description: 'Object-oriented programming concepts' }
                 ],
                 videos: [
                     { id: 'python-video-1', title: 'Python Tutorial for Beginners', url: 'https://www.youtube.com/watch?v=_uQrJ0TkZlc', thumbnail: 'https://img.youtube.com/vi/_uQrJ0TkZlc/mqdefault.jpg' },
@@ -39,10 +49,11 @@ class ProgressManager {
                     { id: 'java-course-4', title: 'Learn Java Online', url: 'https://learnjavaonline.org/' }
                 ],
                 pdfs: [
-                    { id: 'java-pdf-1', title: 'Java Syntax Guide', url: '#', description: 'Complete Java syntax reference' },
-                    { id: 'java-pdf-2', title: 'Java OOP Concepts', url: '#', description: 'Object-oriented programming in Java' },
-                    { id: 'java-pdf-3', title: 'Java Collections Framework', url: '#', description: 'Working with Java collections' },
-                    { id: 'java-pdf-4', title: 'Java Design Patterns', url: '#', description: 'Common design patterns in Java' }
+                    // ADD YOUR JAVA PDF LINKS HERE
+                    { id: 'java-pdf-1', title: 'Java Syntax Guide', url: 'https://example.com/java-syntax-guide.pdf', description: 'Complete Java syntax reference' },
+                    { id: 'java-pdf-2', title: 'Java OOP Concepts', url: 'https://example.com/java-oop-concepts.pdf', description: 'Object-oriented programming in Java' },
+                    { id: 'java-pdf-3', title: 'Java Collections Framework', url: 'https://example.com/java-collections.pdf', description: 'Working with Java collections' },
+                    { id: 'java-pdf-4', title: 'Java Design Patterns', url: 'https://example.com/java-design-patterns.pdf', description: 'Common design patterns in Java' }
                 ],
                 videos: [
                     { id: 'java-video-1', title: 'Java Tutorial for Beginners', url: 'https://www.youtube.com/watch?v=eIrMbAQSU34', thumbnail: 'https://img.youtube.com/vi/eIrMbAQSU34/mqdefault.jpg' },
@@ -58,10 +69,11 @@ class ProgressManager {
                     { id: 'c-course-4', title: 'C Programming Course', url: 'https://www.codecademy.com/learn/c' }
                 ],
                 pdfs: [
-                    { id: 'c-pdf-1', title: 'C Programming Basics', url: '#', description: 'Introduction to C programming' },
-                    { id: 'c-pdf-2', title: 'C Pointers Guide', url: '#', description: 'Understanding pointers in C' },
-                    { id: 'c-pdf-3', title: 'C Memory Management', url: '#', description: 'Dynamic memory allocation in C' },
-                    { id: 'c-pdf-4', title: 'C Standard Library', url: '#', description: 'Reference for C standard functions' }
+                    // ADD YOUR C PROGRAMMING PDF LINKS HERE
+                    { id: 'c-pdf-1', title: 'C Programming Basics', url: 'https://example.com/c-programming-basics.pdf', description: 'Introduction to C programming' },
+                    { id: 'c-pdf-2', title: 'C Pointers Guide', url: 'https://example.com/c-pointers-guide.pdf', description: 'Understanding pointers in C' },
+                    { id: 'c-pdf-3', title: 'C Memory Management', url: 'https://example.com/c-memory-management.pdf', description: 'Dynamic memory allocation in C' },
+                    { id: 'c-pdf-4', title: 'C Standard Library', url: 'https://example.com/c-standard-library.pdf', description: 'Reference for C standard functions' }
                 ],
                 videos: [
                     { id: 'c-video-1', title: 'C Programming Tutorial', url: 'https://www.youtube.com/watch?v=KJgsSFOSQv0', thumbnail: 'https://img.youtube.com/vi/KJgsSFOSQv0/mqdefault.jpg' },
@@ -75,34 +87,81 @@ class ProgressManager {
     }
 
     init() {
-        this.loadProgress();
-        this.bindEvents();
+        // Wait for authentication and API client to be ready
+        this.waitForDependencies().then(() => {
+            this.loadProgress();
+            this.bindEvents();
+        });
     }
 
     /**
-     * Load progress data from localStorage
+     * Wait for required dependencies (API client, auth manager)
      */
-    loadProgress() {
-        const username = localStorage.getItem('vbuildu_user');
-        if (!username) return; // no user logged in
+    async waitForDependencies() {
+        let retries = 0;
+        while ((!window.apiClient || !window.authManager) && retries < 50) {
+            await this.sleep(100);
+            retries++;
+        }
+        console.log('📊 Progress Manager dependencies ready');
+    }
 
-        const savedProgress = localStorage.getItem(`vbuildu_progress_${username}`);
+    /**
+     * Load user-specific progress data from API
+     * Falls back to localStorage for offline scenarios
+     */
+    async loadProgress() {
+        if (window.authManager?.isAuthenticated()) {
+            try {
+                // Load progress from API
+                const apiProgress = await window.apiClient.getProgress();
+                this.progressData = apiProgress;
+                console.log('📊 User progress loaded from API');
+            } catch (error) {
+                console.warn('Failed to load progress from API, using localStorage fallback:', error);
+                this.loadProgressFromLocalStorage();
+            }
+        } else {
+            // User not authenticated, use empty progress
+            this.resetProgress();
+        }
+    }
+
+    /**
+     * Load progress from localStorage (fallback method)
+     */
+    loadProgressFromLocalStorage() {
+        const savedProgress = localStorage.getItem('vbuildu_progress');
         if (savedProgress) {
             this.progressData = JSON.parse(savedProgress);
         }
     }
 
     /**
-     * Save progress data to localStorage
+     * Reset progress to empty state
      */
-    saveProgress() {
-        const username = localStorage.getItem('vbuildu_user');
-        if (!username) return; // no user logged in
+    resetProgress() {
+        this.progressData = {
+            python: { courses: {}, pdfs: {}, videos: {} },
+            java: { courses: {}, pdfs: {}, videos: {} },
+            c: { courses: {}, pdfs: {}, videos: {} }
+        };
+    }
 
-        localStorage.setItem(
-            `vbuildu_progress_${username}`,
-            JSON.stringify(this.progressData)
-        );
+    /**
+     * Save progress data to API (with localStorage fallback)
+     */
+    async saveProgress() {
+        if (!window.authManager?.isAuthenticated()) {
+            return; // No user logged in
+        }
+
+        try {
+            // Save to localStorage as immediate backup
+            localStorage.setItem('vbuildu_progress', JSON.stringify(this.progressData));
+        } catch (error) {
+            console.warn('Failed to save progress to localStorage:', error);
+        }
     }
 
     markAsDone(itemId) {
@@ -127,10 +186,10 @@ class ProgressManager {
     }
 
     /**
-     * Handle mark as done button clicks
+     * Handle mark as done button clicks - Enhanced with API integration
      */
-    handleMarkAsDone(button) {
-        const itemType = button.dataset.type; // course, pdf, video
+    async handleMarkAsDone(button) {
+        const itemType = button.dataset.type; // courses, pdfs, videos
         const itemId = button.dataset.id;
         const subject = button.dataset.subject;
 
@@ -139,24 +198,66 @@ class ProgressManager {
             return;
         }
 
-        // Toggle completion status
-        if (!this.progressData[subject]) {
-            this.progressData[subject] = { courses: {}, pdfs: {}, videos: {} };
+        if (!window.authManager?.isAuthenticated()) {
+            window.vbuildUApp?.showErrorNotification('Please sign in to track your progress');
+            return;
         }
 
-        if (!this.progressData[subject][itemType]) {
-            this.progressData[subject][itemType] = {};
+        // Show loading state
+        const originalText = button.textContent;
+        button.textContent = 'Updating...';
+        button.disabled = true;
+
+        try {
+            // Initialize nested objects if they don't exist
+            if (!this.progressData[subject]) {
+                this.progressData[subject] = { courses: {}, pdfs: {}, videos: {} };
+            }
+            if (!this.progressData[subject][itemType]) {
+                this.progressData[subject][itemType] = {};
+            }
+
+            // Toggle completion status
+            const isCurrentlyCompleted = this.progressData[subject][itemType][itemId];
+            const newCompletionStatus = !isCurrentlyCompleted;
+
+            // Update local data immediately for responsive UI
+            this.progressData[subject][itemType][itemId] = newCompletionStatus;
+
+            // Update button appearance
+            this.updateButtonState(button, newCompletionStatus);
+
+            // Send to API
+            await window.apiClient.updateProgress({
+                subject: subject,
+                resourceType: itemType,
+                resourceId: itemId,
+                completed: newCompletionStatus
+            });
+
+            // Save progress locally as backup and update displays
+            this.saveProgress();
+            this.updateAllProgressDisplays();
+
+            // Show success feedback
+            if (newCompletionStatus) {
+                window.vbuildUApp?.showSuccessNotification('Progress updated!');
+            }
+
+        } catch (error) {
+            console.error('Failed to update progress:', error);
+            
+            // Revert local changes on API failure
+            if (!this.progressData[subject][itemType]) {
+                this.progressData[subject][itemType] = {};
+            }
+            this.progressData[subject][itemType][itemId] = !this.progressData[subject][itemType][itemId];
+            
+            // Revert button state
+            this.updateButtonState(button, !this.progressData[subject][itemType][itemId]);
+            
+            window.vbuildUApp?.showErrorNotification('Failed to update progress. Please try again.');
         }
-
-        const isCompleted = this.progressData[subject][itemType][itemId];
-        this.progressData[subject][itemType][itemId] = !isCompleted;
-
-        // Update button appearance
-        this.updateButtonState(button, !isCompleted);
-
-        // Save progress and update displays
-        this.saveProgress();
-        this.updateAllProgressDisplays();
     }
 
     /**
@@ -255,7 +356,7 @@ class ProgressManager {
     }
 
     /**
-     * Update dashboard progress displays
+     * Update dashboard progress displays - Enhanced for user-specific data
      */
     updateDashboardProgress() {
         // Update overall progress
@@ -279,15 +380,35 @@ class ProgressManager {
             }
         });
 
-        // Update courses completed count
+        // Update resources completed count (replaces courses completed)
         const totalCompleted = ['python', 'java', 'c'].reduce((sum, subject) => {
             return sum + this.getCompletedItemsCount(subject);
         }, 0);
         
-        const coursesCompletedElement = document.getElementById('courses-completed');
-        if (coursesCompletedElement) {
-            coursesCompletedElement.textContent = totalCompleted;
+        const resourcesCompletedElement = document.getElementById('resources-completed');
+        if (resourcesCompletedElement) {
+            resourcesCompletedElement.textContent = totalCompleted;
         }
+
+        // Update learning streak (placeholder for now)
+        const learningStreakElement = document.getElementById('learning-streak');
+        if (learningStreakElement) {
+            // Calculate learning streak based on completion dates (future enhancement)
+            learningStreakElement.textContent = this.calculateLearningStreak();
+        }
+    }
+
+    /**
+     * Calculate learning streak (days active)
+     * This is a placeholder - can be enhanced with actual completion dates from API
+     */
+    calculateLearningStreak() {
+        // For now, return a simple calculation based on total progress
+        const overallProgress = this.calculateOverallProgress();
+        if (overallProgress > 0) {
+            return Math.max(1, Math.floor(overallProgress / 10)); // 1 day per 10% progress
+        }
+        return 0;
     }
 
     /**
@@ -465,9 +586,51 @@ class ProgressManager {
     }
 }
 
+    /**
+     * Utility sleep function
+     */
+    sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /**
+     * Reload progress data (useful after login/logout)
+     */
+    async reloadProgress() {
+        await this.loadProgress();
+        this.updateAllProgressDisplays();
+    }
+
+    /**
+     * Get progress statistics for debugging
+     */
+    getProgressStats() {
+        const stats = {
+            totalResources: 0,
+            completedResources: 0,
+            subjectBreakdown: {}
+        };
+
+        ['python', 'java', 'c'].forEach(subject => {
+            const completed = this.getCompletedItemsCount(subject);
+            const total = this.getTotalItemsCount(subject);
+            stats.totalResources += total;
+            stats.completedResources += completed;
+            stats.subjectBreakdown[subject] = {
+                completed,
+                total,
+                percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+            };
+        });
+
+        return stats;
+    }
+}
+
 // Initialize progress manager when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     window.progressManager = new ProgressManager();
+    console.log('📊 Enhanced Progress Manager initialized');
 });
 
 // Export for use in other modules

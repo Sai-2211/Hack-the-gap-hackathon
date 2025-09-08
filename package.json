@@ -1,16 +1,25 @@
 {
   "name": "vbuildu",
-  "version": "1.0.0",
-  "description": "VbuildU - A clean and elegant web application for students to access free online courses",
-  "main": "index.html",
+  "version": "2.0.0",
+  "description": "VbuildU - A clean and elegant web application for students to access free online courses with user authentication and progress tracking",
+  "main": "server.js",
   "scripts": {
-    "start": "python -m http.server 8000",
-    "dev": "python3 -m http.server 8000",
-    "build": "echo 'No build step required - static files ready for deployment'"
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "build": "echo 'No build step required - static files ready for deployment'",
+    "static": "python3 -m http.server 8000"
   },
-  "keywords": ["education", "courses", "learning", "students"],
+  "keywords": ["education", "courses", "learning", "students", "authentication", "progress-tracking"],
   "author": "VbuildU Team",
   "license": "MIT",
-  "devDependencies": {},
-  "dependencies": {}
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
 }

@@ -6,8 +6,10 @@
 class Router {
     constructor() {
         this.routes = {
-            '': 'login',
-            'login': 'login',
+            '': 'signin',
+            'signin': 'signin',
+            'signup': 'signup',
+            'forgot-password': 'forgot-password',
             'dashboard': 'dashboard',
             'python': 'subject',
             'java': 'subject',
@@ -106,8 +108,10 @@ class Router {
 
         // Show the appropriate page
         switch (pageType) {
-            case 'login':
-                this.showLoginPage();
+            case 'signin':
+            case 'signup':
+            case 'forgot-password':
+                this.showAuthPage(route);
                 break;
             case 'dashboard':
                 this.showDashboardPage();
@@ -116,27 +120,30 @@ class Router {
                 this.showSubjectPage(route);
                 break;
             default:
-                this.showLoginPage();
+                this.showAuthPage('signin');
         }
     }
 
     /**
-     * Show login page
+     * Show authentication page (signin, signup, forgot-password)
      */
-    showLoginPage() {
-        const loginPage = document.getElementById('login-page');
-        if (loginPage) {
-            loginPage.classList.add('active');
-        }
-        
+    showAuthPage(route) {
         // Hide navigation
         this.hideNavigation();
         
-        // Focus on username field
+        // Let AuthManager handle the specific auth page display
+        if (window.authManager) {
+            window.authManager.showPage(route);
+        }
+        
+        // Focus on first input field after a short delay
         setTimeout(() => {
-            const usernameField = document.getElementById('username');
-            if (usernameField) {
-                usernameField.focus();
+            const activeForm = document.querySelector('.page.active form');
+            if (activeForm) {
+                const firstInput = activeForm.querySelector('input[type="text"], input[type="email"]');
+                if (firstInput) {
+                    firstInput.focus();
+                }
             }
         }, 100);
     }
